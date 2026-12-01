@@ -2,16 +2,54 @@
 
 ## Установка
 
-### MongoDB
+### PostgreSQL
 
-Установите MongoDB, скачав дистрибутив с официального сайта или с помощью пакетного менеджера вашей ОС.
+Установите PostgreSQL, скачав дистрибутив с официального сайта или с помощью пакетного менеджера вашей ОС.
 
-Установите MongoDB Database Tools.
+Запустите PostgreSQL.
 
-Запустите MongoDB и выполните из корневой папки проекта:
+Подключитесь к PostgreSQL под пользователем с правами администратора:
 
 ```bash
-mongoimport --uri="mongodb://127.0.0.1:27017/afisha" --collection=films --file=backend/test/mongodb_initial_stub.json --jsonArray
+psql -d postgres
+```
+
+Создайте пользователя и базу данных:
+
+```sql
+CREATE USER prac WITH PASSWORD 'prac';
+CREATE DATABASE prac OWNER prac;
+```
+
+Подключитесь к созданной базе данных:
+
+```sql
+\c prac
+```
+
+Подключите расширение для генерации UUID:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+```
+
+Выйдите из PostgreSQL:
+
+```sql
+\q
+```
+
+Из корневой папки проекта выполните создание таблиц:
+
+```bash
+sed -n '/^create table public.films/,$p' backend/test/prac.init.sql | psql -v ON_ERROR_STOP=1 -d prac
+```
+
+Импортируйте данные фильмов и сеансов:
+
+```bash
+psql -U prac -d prac -v ON_ERROR_STOP=1 -f backend/test/prac.films.sql
+psql -U prac -d prac -v ON_ERROR_STOP=1 -f backend/test/prac.shedules.sql
 ```
 
 ### Бэкенд
@@ -36,12 +74,14 @@ cp .env.example .env
 
 Параметры окружения:
 
-- `DATABASE_DRIVER` — тип драйвера СУБД (`mongodb`).
-- `DATABASE_URL` — адрес MongoDB (`mongodb://127.0.0.1:27017/afisha`).
+- `DATABASE_DRIVER` — тип драйвера СУБД (`postgres`).
+- `DATABASE_URL` — адрес PostgreSQL (`postgresql://127.0.0.1:5432/prac`).
+- `DATABASE_USERNAME` — имя пользователя базы данных (`prac`).
+- `DATABASE_PASSWORD` — пароль пользователя базы данных (`prac`).
 - `PORT` — порт сервера (`3000`).
 - `DEBUG` — настройки отладки.
 
-MongoDB должна быть установлена и запущена.
+PostgreSQL должна быть установлена и запущена.
 
 Запустите бэкенд:
 
@@ -55,7 +95,23 @@ npm run start:dev
 curl http://localhost:3000/api/afisha/films
 ```
 
+### Фронтенд
+
+В отдельном терминале из корневой папки проекта выполните:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Откройте приложение в браузере:
+
+http://localhost:5173/
+
 ### Проверка кода
+
+Из папки `backend` выполните:
 
 ```bash
 npm run build
