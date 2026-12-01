@@ -8,7 +8,7 @@ import { FilmsController } from './films/films.controller';
 import { FilmsService } from './films/films.service';
 import { OrderController } from './order/order.controller';
 import { OrderService } from './order/order.service';
-import { FilmsRepository } from './repository/films.repository';
+import { RepositoryModule } from './repository/repository.module';
 
 @Module({
   imports: [
@@ -20,8 +20,9 @@ import { FilmsRepository } from './repository/films.repository';
       rootPath: path.join(__dirname, '..', 'public', 'content', 'afisha'),
       serveRoot: '/content/afisha',
     }),
+    RepositoryModule,
   ],
   controllers: [FilmsController, OrderController],
-  providers: [configProvider, FilmsService, OrderService, FilmsRepository],
+  providers: [configProvider, FilmsService, OrderService],
 })
 export class AppModule {}
