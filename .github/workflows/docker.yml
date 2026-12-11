@@ -44,3 +44,11 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ghcr.io/eugenefeo/film-backend:${{ github.ref_name }}
+
+      - name: Build and push nginx
+        uses: docker/build-push-action@v6
+        with:
+          context: ./nginx
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/eugenefeo/film-nginx:${{ github.ref_name }}
